@@ -6,6 +6,8 @@ from django.shortcuts import get_object_or_404, render
 from bookings.models import Booking
 from plays.models import Play
 from .forms import BookingFilterForm
+from django.shortcuts import redirect
+from .forms import BookingForm
 
 
 def bookings_list(request):
@@ -81,10 +83,6 @@ def statistics_sql(request):
         {"statistics": stats, "total_active": total_active},
     )
 
-from django.shortcuts import redirect
-from .forms import BookingForm
-
-
 def booking_create(request):
     """Страница создания брони."""
     if request.method == "POST":
@@ -96,3 +94,21 @@ def booking_create(request):
         form = BookingForm()
 
     return render(request, "bookings/booking_form.html", {"form": form})
+
+def booking_update(request, booking_id):
+    """Редактирование брони."""
+    booking = get_object_or_404(Booking, pk=booking_id)
+
+    if request.method == "POST":
+        form = BookingForm(request.POST, instance=booking)
+        if form.is_valid():
+            form.save()
+            return redirect("bookings:list")
+    else:
+        form = BookingForm(instance=booking)
+
+    return render(
+        request,
+        "bookings/booking_form.html",
+        {"form": form, "object": booking},
+    )

@@ -5,6 +5,7 @@
 {% block content %}
 <h1>Бронирования</h1>
 
+{# Кнопка создания новой брони #}
 <a href="{% url 'bookings:create' %}" class="btn btn-success mb-3">
     + Создать бронь
 </a>
@@ -51,6 +52,8 @@
 <ul class="list-group">
 {% for booking in bookings %}
     <li class="list-group-item">
+
+        {# Информация о брони #}
         <a href="{% url 'bookings:detail' booking.id %}">
             <strong>Бронь №{{ booking.id }}</strong>
         </a>
@@ -59,6 +62,17 @@
         <span>Дата: {{ booking.show.datetime }}</span><br>
         <span>Ряд {{ booking.row }}, место {{ booking.seat }}</span><br>
         <span>Зритель: {{ booking.user.name }}</span>
+
+        {# Кнопка редактирования — своя для каждой брони #}
+        <div class="mt-2">
+            <a
+                href="{% url 'bookings:update' booking.id %}"
+                class="btn btn-sm btn-warning"
+            >
+                Редактировать
+            </a>
+        </div>
+
     </li>
 {% empty %}
     <li class="list-group-item">Броней не найдено.</li>
