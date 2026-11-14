@@ -4,15 +4,40 @@
 
 {% block content %}
 <h1>Спектакли</h1>
-<p>Всего: {{ plays|length }}</p>
+<p>Всего спектаклей: <strong>{{ plays|length }}</strong></p>
 
 <ul class="list-group">
 {% for play in plays %}
-    <li class="list-group-item d-flex justify-content-between align-items-center">
-        <a href="{% url 'plays:detail' play.id %}">
-            {{ play.title }} — {{ play.genre }}
-        </a>
-        <span class="badge bg-secondary">{{ play.duration_min }} мин.</span>
+    <li class="list-group-item d-flex align-items-center">
+
+        {# Постер спектакля (если загружен) #}
+        {% if play.poster %}
+            <a href="{% url 'plays:detail' play.id %}" class="me-3">
+                <img
+                    src="{{ play.poster.url }}"
+                    alt="{{ play.title }}"
+                    style="width: 100px; height: 140px; object-fit: cover; border-radius: 6px;"
+                >
+            </a>
+        {% else %}
+            <div
+                class="me-3 d-flex align-items-center justify-content-center bg-secondary text-white"
+                style="width: 100px; height: 140px; border-radius: 6px;"
+            >
+                <span style="font-size: 12px; text-align: center;">Нет постера</span>
+            </div>
+        {% endif %}
+
+        {# Информация о спектакле #}
+        <div class="flex-grow-1">
+            <a href="{% url 'plays:detail' play.id %}">
+                <h5 class="mb-1">{{ play.title }}</h5>
+            </a>
+            <p class="mb-1 text-muted">
+                {{ play.genre }}, {{ play.duration_min }} мин.
+            </p>
+        </div>
+
     </li>
 {% empty %}
     <li class="list-group-item">Спектаклей нет.</li>
