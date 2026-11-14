@@ -4,6 +4,44 @@
 
 {% block content %}
 <h1>Бронирования</h1>
+
+{# Форма фильтрации #}
+<form method="get" class="mb-4">
+    <div class="row g-3 align-items-end">
+
+        <div class="col-md-3">
+            {{ form.play.label_tag }}
+            {{ form.play }}
+            {% for error in form.play.errors %}
+                <div class="text-danger">{{ error }}</div>
+            {% endfor %}
+        </div>
+
+        <div class="col-md-3">
+            {{ form.user.label_tag }}
+            {{ form.user }}
+            {% for error in form.user.errors %}
+                <div class="text-danger">{{ error }}</div>
+            {% endfor %}
+        </div>
+
+        <div class="col-md-3">
+            {{ form.sort.label_tag }}
+            {{ form.sort }}
+            {% for error in form.sort.errors %}
+                <div class="text-danger">{{ error }}</div>
+            {% endfor %}
+        </div>
+
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary">Применить</button>
+            <a href="{% url 'bookings:list' %}" class="btn btn-outline-secondary">Сбросить</a>
+        </div>
+
+    </div>
+</form>
+
+{# Список броней #}
 <p>Всего активных броней: <strong>{{ bookings|length }}</strong></p>
 
 <ul class="list-group">
@@ -15,18 +53,11 @@
         <br>
         <span>Спектакль: {{ booking.show.play.title }}</span><br>
         <span>Дата: {{ booking.show.datetime }}</span><br>
-        <span>Зал: {{ booking.show.hall }}</span><br>
         <span>Ряд {{ booking.row }}, место {{ booking.seat }}</span><br>
-        <span>Зритель: {{ booking.user.name }}</span><br>
-
-        {% if booking.is_cancelled %}
-            <span class="badge bg-secondary">Отменено</span>
-        {% else %}
-            <span class="badge bg-success">Активно</span>
-        {% endif %}
+        <span>Зритель: {{ booking.user.name }}</span>
     </li>
 {% empty %}
-    <li class="list-group-item">Активных броней нет.</li>
+    <li class="list-group-item">Броней не найдено.</li>
 {% endfor %}
 </ul>
 {% endblock %}

@@ -5,17 +5,51 @@ from django.shortcuts import get_object_or_404, render
 
 from bookings.models import Booking
 from plays.models import Play
+from .forms import BookingFilterForm
 
 
 def bookings_list(request):
-    """Страница /bookings/ — список активных броней."""
+    """Страница /bookings/ — список активных броней с фильтрацией."""
+    form = BookingFilterForm(request.GET or None)
+
+    # 1. Исходная выборка: только активные брони.
     bookings = (
         Booking.objects
-        .exclude(is_cancelled=True)
+        .filter(is_cancelled=False)
         .select_related("user", "show", "show__play")
-        .order_by("-id")
     )
-    return render(request, "bookings/booking_list.html", {"bookings": bookings})
+
+    # 2. Применяем фильтры только если форма прошла валидацию.
+    if form.is_bound and form.is_valid():
+        selected_play = form.cleaned_data.get("play")
+        selected_user = form.cleaned_data.get("user")
+        sort = form.cleaned_data.get("sort") or "date"
+
+        if selected_play:
+            bookings = bookings.filter(show__play=selected_play)
+        if selected_user:
+            bookings = bookings.filter(user=selected_user)
+
+        # 3. Сортировка по разрешённым полям.
+        sort_fields = {
+            "date": "show__datetime",
+            "play": "show__play__title",
+            "user": "user__name",
+        }
+        sort_field = sort_fields.get(sort, "show__datetime")
+        bookings = bookings.order_by(sort_field, "id")
+    else:
+        # Если форма не валидна — показываем все активные брони.
+        bookings = bookings.order_by("show__datetime", "id")
+
+    # 4. Ограничение выборки.
+    bookings = bookings[:100]
+
+    context = {
+        "bookings": bookings,
+        "form": form,
+    }
+    return render(request, "bookings/booking_list.html", context)
 
 
 def booking_detail(request, booking_id: int):
