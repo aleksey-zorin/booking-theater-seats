@@ -80,3 +80,19 @@ def statistics_sql(request):
         "bookings/statistics.html",
         {"statistics": stats, "total_active": total_active},
     )
+
+from django.shortcuts import redirect
+from .forms import BookingForm
+
+
+def booking_create(request):
+    """Страница создания брони."""
+    if request.method == "POST":
+        form = BookingForm(request.POST)
+        if form.is_valid():
+            booking = form.save()
+            return redirect("bookings:list")
+    else:
+        form = BookingForm()
+
+    return render(request, "bookings/booking_form.html", {"form": form})

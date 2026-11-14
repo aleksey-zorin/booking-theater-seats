@@ -5,6 +5,10 @@
 {% block content %}
 <h1>Бронирования</h1>
 
+<a href="{% url 'bookings:create' %}" class="btn btn-success mb-3">
+    + Создать бронь
+</a>
+
 {# Форма фильтрации #}
 <form method="get" class="mb-4">
     <div class="row g-3 align-items-end">
