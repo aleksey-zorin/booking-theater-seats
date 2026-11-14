@@ -11,4 +11,5 @@ urlpatterns = [
     path("statistics/", views.statistics_sql, name="statistics"),
     path("<int:booking_id>/", views.booking_detail, name="detail"),
     path("<int:booking_id>/edit/", views.booking_update, name="update"),
+    path("<int:booking_id>/cancel/", views.booking_cancel, name="cancel"),
 ]

@@ -5,12 +5,12 @@
 {% block content %}
 <h1>Бронирования</h1>
 
-{# Кнопка создания новой брони #}
+{# Шаг 2.5: кнопка создания новой брони #}
 <a href="{% url 'bookings:create' %}" class="btn btn-success mb-3">
     + Создать бронь
 </a>
 
-{# Форма фильтрации #}
+{# Шаг 1.4: форма фильтрации #}
 <form method="get" class="mb-4">
     <div class="row g-3 align-items-end">
 
@@ -63,14 +63,29 @@
         <span>Ряд {{ booking.row }}, место {{ booking.seat }}</span><br>
         <span>Зритель: {{ booking.user.name }}</span>
 
-        {# Кнопка редактирования — своя для каждой брони #}
-        <div class="mt-2">
+        {# Шаг 3.3 + 4.3: кнопки действий — свои для каждой брони #}
+        <div class="mt-2 d-flex gap-2">
+
+            {# Шаг 3.3: редактирование #}
             <a
                 href="{% url 'bookings:update' booking.id %}"
                 class="btn btn-sm btn-warning"
             >
                 Редактировать
             </a>
+
+            {# Шаг 4.3: отмена через POST-форму с CSRF-токеном #}
+            <form
+                method="post"
+                action="{% url 'bookings:cancel' booking.id %}"
+                class="d-inline m-0"
+            >
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-danger">
+                    Отменить
+                </button>
+            </form>
+
         </div>
 
     </li>

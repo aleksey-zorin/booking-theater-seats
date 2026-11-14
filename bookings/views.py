@@ -112,3 +112,17 @@ def booking_update(request, booking_id):
         "bookings/booking_form.html",
         {"form": form, "object": booking},
     )
+
+from django.views.decorators.http import require_POST
+
+
+@require_POST
+def booking_cancel(request, booking_id):
+    """Отмена брони через POST-запрос."""
+    booking = get_object_or_404(
+        Booking.objects.filter(is_cancelled=False),
+        pk=booking_id,
+    )
+    booking.is_cancelled = True
+    booking.save(update_fields=["is_cancelled"])
+    return redirect("bookings:list")
