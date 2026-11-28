@@ -1,26 +1,37 @@
-"""Веб-страницы спектаклей и показов (ORM)."""
+"""Веб-страницы спектаклей и показов (CBV)."""
 
-from django.shortcuts import get_object_or_404, render
+from django.db.models import Count, Q
+from django.shortcuts import render
+from django.views.generic import DetailView, ListView
 
 from bookings.models import Booking
 from plays.models import Play, Show
+from theatre.mixins import DataMixin
 
 
-def plays_list(request):
-    """Страница /plays/ — список спектаклей через ORM."""
-    plays = Play.objects.order_by("title")
-    return render(request, "plays/play_list.html", {"plays": plays})
+class PlayListView(DataMixin, ListView):
+    """Список спектаклей."""
+
+    model = Play
+    template_name = "plays/play_list.html"
+    context_object_name = "plays"
+    ordering = "title"
+    title_page = "Спектакли"
 
 
-def play_detail(request, play_id: int):
-    """Страница /plays/<play_id>/ — карточка спектакля с показами."""
-    play = get_object_or_404(Play, pk=play_id)
-    shows = play.shows.order_by("datetime")
-    return render(
-        request,
-        "plays/play_detail.html",
-        {"play": play, "shows": shows},
-    )
+class PlayDetailView(DataMixin, DetailView):
+    """Карточка спектакля с его показами."""
+
+    model = Play
+    template_name = "plays/play_detail.html"
+    context_object_name = "play"
+    title_page = "Спектакль"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Список показов текущего спектакля.
+        context["shows"] = self.object.shows.order_by("datetime")
+        return context
 
 
 def free_seats_sql(request):
@@ -46,13 +57,22 @@ def free_seats_sql(request):
                     .order_by("row", "seat")
                 )
 
-    return render(
-        request,
-        "plays/free_seats.html",
-        {
-            "show_id": show_id,
-            "seats": seats,
-            "error": error,
-            "show": show,
-        },
-    )
+    context = {
+        "show_id": show_id,
+        "seats": seats,
+        "error": error,
+        "show": show,
+    }
+
+    if show is not None:
+        context["stats"] = (
+            Booking.objects
+            .filter(show=show)
+            .aggregate(
+                total=Count("id"),
+                active=Count("id", filter=Q(is_cancelled=False)),
+                cancelled=Count("id", filter=Q(is_cancelled=True)),
+            )
+        )
+
+    return render(request, "plays/free_seats.html", context)

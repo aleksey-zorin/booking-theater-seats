@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Бронирования — Театр{% endblock %}
+{% block title %}{{ title }} — Театр{% endblock %}
 
 {% block content %}
 <h1>Бронирования</h1>
@@ -93,4 +93,38 @@
     <li class="list-group-item">Броней не найдено.</li>
 {% endfor %}
 </ul>
+
+{# Пагинация с сохранением GET-параметров фильтрации #}
+{% if is_paginated %}
+    <nav class="mt-4" aria-label="Навигация по страницам">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ page_obj.previous_page_number }}{% if request.GET.play %}&play={{ request.GET.play }}{% endif %}{% if request.GET.user %}&user={{ request.GET.user }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">
+                        Назад
+                    </a>
+                </li>
+            {% endif %}
+
+            {% for p in page_obj.paginator.page_range %}
+                <li class="page-item {% if p == page_obj.number %}active{% endif %}">
+                    <a class="page-link"
+                       href="?page={{ p }}{% if request.GET.play %}&play={{ request.GET.play }}{% endif %}{% if request.GET.user %}&user={{ request.GET.user }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">
+                        {{ p }}
+                    </a>
+                </li>
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ page_obj.next_page_number }}{% if request.GET.play %}&play={{ request.GET.play }}{% endif %}{% if request.GET.user %}&user={{ request.GET.user }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">
+                        Вперёд
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
 {% endblock %}

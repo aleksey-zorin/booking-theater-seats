@@ -14,7 +14,7 @@ class BookingFilterForm(forms.Form):
     play = forms.ModelChoiceField(
         queryset=Play.objects.order_by("title"),
         required=False,
-        label="Спектакль",
+        label="Спектакли",
         empty_label="Все спектакли",
     )
     user = forms.ModelChoiceField(

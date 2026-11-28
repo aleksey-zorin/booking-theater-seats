@@ -2,11 +2,13 @@
 
 from django.http import HttpResponse
 from django.shortcuts import render
+from django.views.generic import TemplateView
 
 
-def index(request) -> HttpResponse:
+class HomeTemplateView(TemplateView):
     """Главная страница проекта."""
-    return render(request, "homepage/index.html")
+
+    template_name = "homepage/index.html"
 
 
 def page_not_found(request, exception) -> HttpResponse:

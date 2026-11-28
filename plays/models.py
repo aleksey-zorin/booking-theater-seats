@@ -17,13 +17,13 @@ class Play(models.Model):
     duration_min = models.PositiveIntegerField(
         verbose_name="Продолжительность, мин.",
     )
-
     poster = models.ImageField(
         upload_to="posters/",
         blank=True,
         null=True,
         verbose_name="Постер спектакля",
     )
+
     class Meta:
         ordering = ["title"]
         verbose_name = "Спектакль"
