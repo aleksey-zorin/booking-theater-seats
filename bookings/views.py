@@ -1,5 +1,7 @@
-"""Веб-страницы броней (CBV)."""
+"""Веб-страницы броней (CBV) с разграничением доступа."""
 
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
@@ -12,8 +14,8 @@ from plays.models import Play
 from theatre.mixins import DataMixin
 
 
-class BookingListView(DataMixin, ListView):
-    """Список активных броней с фильтрацией, сортировкой и пагинацией."""
+class BookingListView(DataMixin, LoginRequiredMixin, ListView):
+    """Список активных броней текущего пользователя."""
 
     model = Booking
     template_name = "bookings/booking_list.html"
@@ -28,28 +30,25 @@ class BookingListView(DataMixin, ListView):
             self.filter_form.is_bound and self.filter_form.is_valid()
         )
 
-        # Базовая выборка: только активные брони.
+        # Базовая выборка: только активные брони ТЕКУЩЕГО пользователя.
         bookings = (
             Booking.objects
-            .filter(is_cancelled=False)
+            .filter(user=self.request.user, is_cancelled=False)
             .select_related("user", "show", "show__play")
         )
 
         # Применяем фильтры и сортировку при валидной форме.
         if self.filter_valid:
             selected_play = self.filter_form.cleaned_data.get("play")
-            selected_user = self.filter_form.cleaned_data.get("user")
             sort = self.filter_form.cleaned_data.get("sort") or "date"
 
             if selected_play:
                 bookings = bookings.filter(show__play=selected_play)
-            if selected_user:
-                bookings = bookings.filter(user=selected_user)
 
             sort_fields = {
                 "date": "show__datetime",
                 "play": "show__play__title",
-                "user": "user__name",
+                "user": "user__first_name",
             }
             sort_field = sort_fields.get(sort, "show__datetime")
             bookings = bookings.order_by(sort_field, "id")
@@ -64,8 +63,8 @@ class BookingListView(DataMixin, ListView):
         return context
 
 
-class BookingDetailView(DataMixin, DetailView):
-    """Карточка отдельного бронирования."""
+class BookingDetailView(DataMixin, LoginRequiredMixin, DetailView):
+    """Карточка брони (только своя)."""
 
     model = Booking
     template_name = "bookings/booking_detail.html"
@@ -73,7 +72,12 @@ class BookingDetailView(DataMixin, DetailView):
     title_page = "Бронирование"
 
     def get_queryset(self):
-        return Booking.objects.select_related("user", "show", "show__play")
+        # Если пользователь запросит чужую бронь — получит 404.
+        return (
+            Booking.objects
+            .filter(user=self.request.user)
+            .select_related("user", "show", "show__play")
+        )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -82,8 +86,8 @@ class BookingDetailView(DataMixin, DetailView):
         )
 
 
-class BookingCreateView(DataMixin, CreateView):
-    """Создание нового бронирования."""
+class BookingCreateView(DataMixin, LoginRequiredMixin, CreateView):
+    """Создание брони. Владелец назначается автоматически."""
 
     model = Booking
     form_class = BookingForm
@@ -91,9 +95,14 @@ class BookingCreateView(DataMixin, CreateView):
     success_url = reverse_lazy("bookings:list")
     title_page = "Создание брони"
 
+    def form_valid(self, form):
+        # Назначаем текущего пользователя владельцем брони.
+        form.instance.user = self.request.user
+        return super().form_valid(form)
 
-class BookingUpdateView(DataMixin, UpdateView):
-    """Редактирование существующего бронирования."""
+
+class BookingUpdateView(DataMixin, LoginRequiredMixin, UpdateView):
+    """Редактирование брони (только своей)."""
 
     model = Booking
     form_class = BookingForm
@@ -101,12 +110,16 @@ class BookingUpdateView(DataMixin, UpdateView):
     success_url = reverse_lazy("bookings:list")
     title_page = "Редактирование брони"
 
+    def get_queryset(self):
+        return Booking.objects.filter(user=self.request.user)
+
 
 @require_POST
+@login_required
 def booking_cancel(request, booking_id):
-    """Отмена брони через POST-запрос."""
+    """Отмена брони через POST-запрос (только своей)."""
     booking = get_object_or_404(
-        Booking.objects.filter(is_cancelled=False),
+        Booking.objects.filter(is_cancelled=False, user=request.user),
         pk=booking_id,
     )
     booking.is_cancelled = True
@@ -115,7 +128,7 @@ def booking_cancel(request, booking_id):
 
 
 def statistics_sql(request):
-    """Страница /bookings/statistics/ — брони по спектаклям."""
+    """Страница /bookings/statistics/ — общая статистика по спектаклям."""
     stats = (
         Play.objects
         .annotate(
@@ -124,7 +137,7 @@ def statistics_sql(request):
                 filter=Q(shows__bookings__is_cancelled=False),
             )
         )
-        .values("title", "bookings_count")
+        .values("title", "bookings_count", "poster")
         .order_by("-bookings_count", "title")
     )
 

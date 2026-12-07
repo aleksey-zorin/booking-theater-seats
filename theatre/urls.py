@@ -5,11 +5,17 @@ from django.conf import settings
 from django.urls import include, path
 from django.conf.urls.static import static
 
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("homepage.urls")),
     path("plays/", include("plays.urls")),
     path("bookings/", include("bookings.urls")),
+
+    # Стандартные маршруты Django (вход, выход, смена и сброс пароля)
+    path("users/", include("django.contrib.auth.urls")),
+    # Наши кастомные маршруты (регистрация, профиль)
+    path("users/", include("users.urls")),
 ]
 
 handler404 = "homepage.views.page_not_found"

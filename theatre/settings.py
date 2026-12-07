@@ -132,3 +132,11 @@ INTERNAL_IPS = [
 # Медиафайлы
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+AUTH_USER_MODEL = "users.User"
+# Настройки для эмуляции отправки почты (письма будут сохраняться в папку)
+EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
+EMAIL_FILE_PATH = BASE_DIR / "sent_emails"
+# Куда перенаправлять после входа/выхода
+LOGIN_REDIRECT_URL = "/"
+LOGOUT_REDIRECT_URL = "/"
+LOGIN_URL = "/users/login/"

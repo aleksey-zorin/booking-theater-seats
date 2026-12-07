@@ -11,7 +11,7 @@ class BookingAdmin(admin.ModelAdmin):
 
     list_display = ("id", "show", "user", "row", "seat", "is_cancelled")
     list_display_links = ("id",)
-    search_fields = ("show__play__title", "user__name", "user__phone")
+    search_fields = ("show__play__title", "user__first_name", "user__phone")
     list_filter = ("is_cancelled", "show__hall")
     ordering = ("-id",)
     list_per_page = 20

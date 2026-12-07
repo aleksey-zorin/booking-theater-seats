@@ -15,7 +15,7 @@
                 <strong>Зал:</strong> {{ booking.show.hall }}<br>
                 <strong>Ряд:</strong> {{ booking.row }}<br>
                 <strong>Место:</strong> {{ booking.seat }}<br>
-                <strong>Зритель:</strong> {{ booking.user.name }}<br>
+                <strong>Зритель:</strong> {{ booking.user.first_name }} ({{ booking.user.username }})<br>
                 <strong>Телефон:</strong> {{ booking.user.phone }}<br>
                 <strong>Статус:</strong>
                 {% if booking.is_cancelled %}

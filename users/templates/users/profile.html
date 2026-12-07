@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2 class="mt-4">Мой профиль</h2>
+
+    <p>Логин (изменить нельзя): <strong>{{ user.username }}</strong></p>
+
+    <form method="post" class="mt-3">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+    </form>
+
+    <!-- Кнопка смены пароля вынесена за пределы формы -->
+    <div class="mt-4 border-top pt-3">
+        <a href="{% url 'password_change' %}" class="btn btn-outline-secondary">
+            Сменить пароль
+        </a>
+    </div>
+{% endblock %}

@@ -33,6 +33,7 @@ def main() -> None:
         bookings = conn.execute("SELECT * FROM bookings").fetchall()
 
     with transaction.atomic():
+        # 1. СПЕКТАКЛИ (без изменений)
         for row in plays:
             Play.objects.update_or_create(
                 pk=row["id"],
@@ -42,15 +43,29 @@ def main() -> None:
                     "duration_min": row["duration_min"],
                 },
             )
+
+        # 2. ПОЛЬЗОВАТЕЛИ (исправлено под AbstractUser)
         for row in users:
-            User.objects.update_or_create(
+            # Ищем пользователя по ID или создаем нового
+            user, created = User.objects.update_or_create(
                 pk=row["id"],
                 defaults={
-                    "name": row["name"],
+                    # Генерируем логин, так как в старом JSON его не было
+                    "username": f"user_{row['id']}",
+                    # Кладем старое имя в first_name
+                    "first_name": row["name"],
                     "phone": row["phone"],
                     "email": row["email"] or "",
                 },
             )
+
+            # Устанавливаем пароль (password123), чтобы можно было войти
+            # Делаем это только при создании, чтобы не сбрасывать пароль при повторном импорте
+            if created or not user.password:
+                user.set_password("password123")
+                user.save()
+
+        # 3. ПОКАЗЫ (без изменений)
         for row in shows:
             Show.objects.update_or_create(
                 pk=row["id"],
@@ -62,6 +77,8 @@ def main() -> None:
                     "seats_per_row": row["seats_per_row"],
                 },
             )
+
+        # 4. БРОНИ (без изменений)
         for row in bookings:
             Booking.objects.update_or_create(
                 pk=row["id"],

@@ -6,3 +6,4 @@ exclude =
     .git,
     .pytest_cache,
     .vscode
+    */migrations/*

@@ -18,7 +18,7 @@ class BookingFilterForm(forms.Form):
         empty_label="Все спектакли",
     )
     user = forms.ModelChoiceField(
-        queryset=User.objects.order_by("name"),
+        queryset=User.objects.order_by("first_name"),
         required=False,
         label="Зритель",
         empty_label="Все зрители",
@@ -35,11 +35,10 @@ class BookingFilterForm(forms.Form):
 
 
 class BookingForm(forms.ModelForm):
-    """Форма создания и редактирования бронирования."""
-
     class Meta:
         model = Booking
-        fields = ["show", "user", "row", "seat"]
+        fields = ["show", "row", "seat"]  # user убран
+
         labels = {
             "show": "Показ",
             "user": "Зритель",
