@@ -3,7 +3,20 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
+from bookings.models import Booking
 from .models import User
+
+
+class BookingInline(admin.TabularInline):
+    """Отображение броней пользователя прямо в его карточке."""
+    model = Booking
+    extra = 0
+    fields = ("show", "row", "seat", "is_cancelled")
+    readonly_fields = ("show", "row", "seat")
+    can_delete = False
+
+    def has_add_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(User)
@@ -23,3 +36,6 @@ class UserAdmin(BaseUserAdmin):
     add_fieldsets = BaseUserAdmin.add_fieldsets + (
         ("Дополнительно", {"fields": ("phone",)}),
     )
+
+    # Подключаем связанные брони
+    inlines = (BookingInline,)

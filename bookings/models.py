@@ -1,7 +1,7 @@
 """Django-модель бронирования."""
 
 from django.db import models
-
+from django.conf import settings
 from plays.models import Show
 from users.models import User
 
@@ -10,7 +10,7 @@ class Booking(models.Model):
     """Бронирование места на показ."""
 
     user = models.ForeignKey(
-        User,
+        settings.AUTH_USER_MODEL,  # <-- ИСПОЛЬЗУЕМ ЭТО
         on_delete=models.PROTECT,
         related_name="bookings",
         verbose_name="Зритель",
