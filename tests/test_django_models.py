@@ -4,6 +4,7 @@ def test_booking_creation(booking):
     assert booking.is_cancelled is False
     assert booking.user.username == "test_user"
 
+
 def test_booking_cancel(booking):
     """Тест отмены брони."""
     booking.is_cancelled = True

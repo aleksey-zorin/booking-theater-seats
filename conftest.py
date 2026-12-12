@@ -2,22 +2,19 @@
 
 import os
 import sys
-from datetime import date
 
 import pytest
 from django.contrib.auth import get_user_model
 
-# --- 1. Настройка путей (из ПР3) ---
+# --- 1. Настройка путей ---
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-# --- 2. Импорты моделей (для ПР15) ---
-from plays.models import Play, Show
-from bookings.models import Booking
+# --- 2. Импорты моделей (flake8: noqa) ---
+from plays.models import Play, Show  # noqa: E402
+from bookings.models import Booking  # noqa: E402
 
 User = get_user_model()
 
-
-# --- 3. Фикстуры для Django-тестов ---
 
 @pytest.fixture
 def user(db):
